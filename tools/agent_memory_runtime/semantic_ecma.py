@@ -8,6 +8,12 @@ from pathlib import Path
 from typing import Any
 
 from .ecma_braces import block_end
+from .ecma_callback_mask import callback_mask_lines
+from .ecma_state_access import state_accesses
+from .ecma_import_alias import alias_target
+from .ecma_field_scope import direct_field_lines
+from .semantic_ecma_context import ParsedFileContext, build_context
+from .ecma_import_lexical import admitted_import_matches
 from .ecma_callable_headers import method_header, top_level_callable_header
 from .models import Project
 from .semantic_ecma_callbacks import callback_callable_specs
@@ -17,14 +23,15 @@ from .semantic_callable_profile import callable_roles, owner_kind
 from .semantic_dispatch_candidates import expand_dispatch_candidates
 from .semantic_models import (
     MAX_GAPS, SemanticBatch, SemanticEntity, SemanticMechanism,
-    SemanticRelation, source_digest, symbol_key,
+    SemanticRelation, source_digest, symbol_key, physical_source_lines,
 )
 from .source_call_scanner import call_argument_count, code_mask, scan_calls_masked
 CONTAINER_RE = re.compile(
     r"^\s*(export\s+)?(?:default\s+)?(class|struct|interface)\s+([A-Za-z_$][\w$]*)"
     r"(?:\s+extends\s+([A-Za-z_$][\w$]*))?(?:[^\n{]*?\s+implements\s+([^\n{]+))?"
 )
-STATE_RE = re.compile(r"@(?:State|Prop|Link|Provide|Consume|ObjectLink|Local|Param)\s+([A-Za-z_$][\w$]*)")
+STATE_RE = re.compile(r"@(?:State|Prop|Link|Provide|Consume|ObjectLink|Local|Param)\s+"
+                      r"(?:(?:public|private|protected|readonly|static)\s+)*([A-Za-z_$][\w$]*)")
 FIELD_RE = re.compile(
     r"^\s*(?:(?:public|private|protected|readonly|static)\s+)*([A-Za-z_$][\w$]*)\s*:\s*([A-Za-z_$][\w$<>,.? ]*)"
 )
@@ -62,11 +69,6 @@ class ParsedFile:
     mechanisms: list[SemanticMechanism]
     gaps: list[dict[str, str]]
 
-@dataclass(frozen=True)
-class ParsedFileContext:
-    fields_by_owner: dict[str, dict[str, str]]
-    state_names_by_owner: dict[str, tuple[str, ...]]
-    imported_paths: dict[str, str | None]
 
 def index_ecma_files(
     project: Project,
@@ -104,15 +106,16 @@ def parse_source(
     state_annotations: bool,
 ) -> ParsedFile:
     rel_path = path.relative_to(project.root).as_posix()
-    lines = text.splitlines()
+    lines = physical_source_lines(text)
     entities: list[SemanticEntity] = []
     relations: list[SemanticRelation] = []
     gaps: list[dict[str, str]] = []
+    state_lines = callback_mask_lines(lines) if state_annotations else None
     containers = parse_containers(lines, language, rel_path)
     entities.extend(container.entity for container in containers)
     callables: list[CallableBlock] = []
     for container in containers:
-        methods, states = parse_container_members(lines, language, rel_path, container, state_annotations)
+        methods, states = parse_container_members(lines, language, rel_path, container, state_annotations, state_lines)
         callables.extend(methods)
         entities.extend(block.entity for block in methods)
         entities.extend(states)
@@ -191,6 +194,7 @@ def parse_container_members(
     file_path: str,
     container: Container,
     state_annotations: bool,
+    state_lines: list[str] | None = None,
 ) -> tuple[list[CallableBlock], list[SemanticEntity]]:
     methods: list[CallableBlock] = []
     states: list[SemanticEntity] = []
@@ -215,7 +219,7 @@ def parse_container_members(
             index = end + 1
             continue
         if state_annotations:
-            state = STATE_RE.search(line)
+            state = STATE_RE.search(state_lines[index] if state_lines is not None else line)
             if state:
                 name = state.group(1)
                 qualified = f"{container.name}.{name}"
@@ -309,11 +313,17 @@ def callable_relations(
     for call_line, call in imported_calls:
         name = re.search(r"\b([A-Za-z_$][\w$]*)", call).group(1)
         target_path = imported_paths.get(name)
+        target_name = name
+        aliased = name in context.imported_aliases
+        if aliased:
+            target_name = alias_target(name, context.imported_aliases[name], body, block.entity.signature, by_name)
+            if not target_name:
+                continue
         if target_path:
             result.append(SemanticRelation(
-                source_key=block.entity.key, relation="calls", target_name=name,
+                source_key=block.entity.key, relation="calls", target_name=target_name,
                 target_file_path=target_path, line=block.start + call_line,
-                confidence=0.9, detail=f"imported module call; arity={call_argument_count(call)}",
+                confidence=0.9, detail=f"{'aliased ' if aliased else ''}imported module call; arity={call_argument_count(call)}",
             ))
     typed_calls = scan_calls_masked(body, mask, r"\b(?:this\.)?([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)\s*\(")
     for call_line, call in typed_calls:
@@ -328,14 +338,10 @@ def callable_relations(
             detail=f"typed field call through {field_name}; arity={call_argument_count(call)}",
         ))
     if block.owner:
-        for name in context.state_names_by_owner.get(block.owner, ()):
+        for name, kind, confidence, detail in state_accesses(body, context.state_names_by_owner.get(block.owner, ())):
             target = by_qualified.get(local_prefix + name)
-            if not target:
-                continue
-            if re.search(rf"\bthis\.{re.escape(name)}\s*(?:=|\+=|-=|\+\+|--)", body):
-                result.append(relation(block.entity.key, "writes_state", target.key, block.start + 1, 0.95, "state assignment"))
-            if re.search(rf"\bthis\.{re.escape(name)}\b(?!\s*(?:=|\+=|-=|\+\+|--))", body):
-                result.append(relation(block.entity.key, "reads_state", target.key, block.start + 1, 0.9, "state read"))
+            if target:
+                result.append(relation(block.entity.key, kind, target.key, block.start + 1, confidence, detail))
     callbacks = set(re.findall(r"\.(?:onClick|onChange|onSubmit|onTouch)\s*\([^)]*\bthis\.([A-Za-z_$][\w$]*)", body))
     for name in callbacks:
         target = by_qualified.get(local_prefix + name)
@@ -351,6 +357,8 @@ def callable_relations(
         r"\bawait\s+(?:this\.)?([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)\s*\(", body
     )
     for field_name, method_name in typed_awaits:
+        if field_name == "this":
+            continue
         type_name = fields.get(field_name) or (field_name if field_name in imported_paths else None)
         if not type_name:
             gaps.append({
@@ -372,33 +380,22 @@ def build_file_context(
     entities: list[SemanticEntity],
     imports: list[tuple[str, str, str | None]],
 ) -> ParsedFileContext:
-    fields_by_owner = {
-        container.name: container_fields(lines, container)
-        for container in containers
-    }
-    state_names: dict[str, list[str]] = {}
-    for entity in entities:
-        if entity.kind != "state" or "." not in entity.qualified_name:
-            continue
-        owner, _separator, _name = entity.qualified_name.partition(".")
-        state_names.setdefault(owner, []).append(entity.name)
-    return ParsedFileContext(
-        fields_by_owner=fields_by_owner,
-        state_names_by_owner={owner: tuple(names) for owner, names in state_names.items()},
-        imported_paths={alias: path for _name, alias, path in imports},
-    )
+    return build_context(lines, containers, entities, imports, container_fields)
 
 
 def parse_imports(project: Project, path: Path, text: str, language: str) -> list[tuple[str, str, str | None]]:
     result: list[tuple[str, str, str | None]] = []
     extensions = [".ets", ".ts", ".js"] if language == "ArkTS" else [".ts", ".tsx", ".js"]
-    for block, module in IMPORT_RE.findall(text):
+    matches = admitted_import_matches(text, (IMPORT_RE, DEFAULT_IMPORT_RE))
+    for match in matches[0]:
+        block, module = match.groups()
         target_path = resolve_relative_module(project, path, module, extensions)
         for raw in block.split(","):
             parts = re.split(r"\s+as\s+", raw.strip())
             if parts and parts[0]:
                 result.append((parts[0], parts[-1], target_path))
-    for name, module in DEFAULT_IMPORT_RE.findall(text):
+    for match in matches[1]:
+        name, module = match.groups()
         result.append((name, name, resolve_relative_module(project, path, module, extensions)))
     return result
 
@@ -422,7 +419,7 @@ def container_fields(lines: list[str], container: Container | None) -> dict[str,
     if not container:
         return {}
     result: dict[str, str] = {}
-    for line in lines[container.start + 1:container.end]:
+    for line in direct_field_lines(lines, container.start, container.end):
         match = FIELD_RE.match(line)
         if match and "(" not in line.split(":", 1)[0]:
             result[match.group(1)] = re.split(r"[<,?. ]", match.group(2).strip())[0]

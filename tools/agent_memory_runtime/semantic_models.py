@@ -207,6 +207,14 @@ def symbol_key(language: str, file_path: str, qualified_name: str, signature: st
     return "symbol:" + hashlib.sha256(identity.encode("utf-8")).hexdigest()[:24]
 
 
+def physical_source_lines(text: str) -> list[str]:
+    """Use file-reader CR/LF coordinates without splitting literal Unicode separators."""
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    return lines
+
+
 def source_digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 

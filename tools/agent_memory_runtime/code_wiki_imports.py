@@ -8,6 +8,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from .models import IGNORE_DIRS, Project
+from .ecma_import_lexical import admitted_module_specs
 from .code_wiki_extractors import extract_arkts_reference_symbols, language_for, should_skip_dir
 
 def resolve_learning_source(project: Project, raw_source: str | None) -> Path:
@@ -180,7 +181,7 @@ def resolve_js_imports(
     text: str,
     extensions: list[str] | None = None,
 ) -> list[Path]:
-    imports = re.findall(r"(?:from\s+|import\s*\(|require\s*\()\s*['\"]([^'\"]+)['\"]", text)
+    imports = admitted_module_specs(text)
     candidates: list[Path] = []
     extensions = extensions or [".ts", ".tsx", ".js", ".jsx"]
     for spec in imports:

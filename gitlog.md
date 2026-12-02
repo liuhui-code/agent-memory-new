@@ -1,3 +1,9 @@
+## 2026-12-03 - fix(index): reject lexical false evidence and preserve exact source identities
+
+- Use independent Development controls for non-code callbacks/imports/state, real field names, comparison operators, physical line coordinates, direct-owner types, named import aliases and local await gaps. Existing file-context construction is split only to preserve the 500-line limit; main text/digest APIs remain unchanged.
+- Reviewed repair sources: 2c01713, 596a505, 49edfc9, e6dfa52, 650e7dd, 99dd73a, 2e1edf9, d034dd4, 67610ca, 8531ec5, d3256bd, 3498599, e2c4d7b, fc278c7, a05c4a7, da63d5a.
+- Controlled evidence and complete verification are recorded in docs/maintenance/repair-branch-review-2026-12-03.md; no consumed holdout was rerun.
+
 ## 2026-12-03 - fix(query): preserve bounded lexical intent without changing exact scoring
 
 - Keep generic locate/data/load and complete ETS/log terms scoped to their actual meaning. Retain main exact-symbol scoring after the rejected candidate introduced two Development regressions.

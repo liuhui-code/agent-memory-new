@@ -18,7 +18,9 @@ from .log_api_catalog import (
     log_receiver_bindings,
     parse_log_api_call,
 )
-from .source_call_scanner import scan_calls
+from .source_call_scanner import scan_calls, code_mask
+from .semantic_models import physical_source_lines
+from .ecma_callback_mask import callback_mask_lines
 from .source_adapters import source_language_for
 from .source_static_extractors import extended_summary, extended_symbols, native_callable_ranges
 from .text import identifier_tokens, unique_list
@@ -201,7 +203,9 @@ def extract_arkts_reference_symbols(text: str) -> list[tuple[str, str]]:
         text,
     ):
         symbols.append((match.group(1), "native_module"))
-    for match in re.finditer(r"@(State|Prop|Link|Provide|Consume|ObjectLink|Local|Param)\s+([A-Za-z_][A-Za-z0-9_]*)", text):
+    state_lines = callback_mask_lines(text.splitlines())
+    state_text = "\n".join(state_lines) if state_lines is not None else text
+    for match in re.finditer(r"@(State|Prop|Link|Provide|Consume|ObjectLink|Local|Param)\s+(?:(?:public|private|protected|readonly|static)\s+)*([A-Za-z_][A-Za-z0-9_]*)", state_text):
         symbols.append((match.group(2), "state"))
     for match in re.finditer(r"@Event\s+([A-Za-z_][A-Za-z0-9_]*)", text):
         symbols.append((match.group(1), "event"))
@@ -250,11 +254,14 @@ def extract_log_statements(path: Path, language: str) -> list[dict[str, Any]]:
         text = path.read_text(encoding="utf-8", errors="ignore")
     except OSError:
         return []
-    lines = text.splitlines()
+    lines = (physical_source_lines(text)
+             if language in {"ArkTS", "JavaScript", "TypeScript"} else text.splitlines())
     receiver_bindings = log_receiver_bindings(text, language)
     functions_by_line: dict[int, str | None] = {}
     if language in {"ArkTS", "JavaScript", "TypeScript"}:
-        functions_by_line.update(callable_symbols_by_line(lines, language))
+        mask = code_mask(text)
+        if not any(c in mask for c in "\v\f\x1c\x1d\x1e\x85\u2028\u2029"):
+            functions_by_line.update(callable_symbols_by_line(lines, language))
     elif language == "C/C++":
         for item in native_callable_ranges(text):
             for line_number in range(item["start_line"], item["end_line"] + 1):
