@@ -1,3 +1,9 @@
+## 2026-12-03 - fix(query): preserve bounded lexical intent without changing exact scoring
+
+- Keep generic locate/data/load and complete ETS/log terms scoped to their actual meaning. Retain main exact-symbol scoring after the rejected candidate introduced two Development regressions.
+- Reviewed repair sources: 3c8f6f1, 3bd6de9, aae0d59, 2db1c98, 5910339.
+- Controlled evidence and complete verification are recorded in docs/maintenance/repair-branch-review-2026-12-03.md; no consumed holdout was rerun.
+
 # Local Development Log
 
 ## 2026-08-10 - Replay Scoped ArkTS-to-Native Context on Existing sherpa-onnx Development Source
