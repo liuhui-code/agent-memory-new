@@ -1,3 +1,9 @@
+## 2026-12-03 - fix(query): respect affirmative roles and exact caller-of targets
+
+- Do not let negated caller/page roles grant retrieval authority. Bind an explicit caller-of member to its actual unique symbol, and derive named focus from positive query text. Reuse only the bounded qualified-clause helper from c8a1901; do not add instead-of or broader member-exclusion rewrites.
+- Reviewed repair sources: 8aefdf4, cfd6ce5, 1a6ed5f, b390924, c8a1901.
+- Controlled evidence and complete verification are recorded in docs/maintenance/repair-branch-review-2026-12-03.md; no consumed holdout was rerun.
+
 ## 2026-12-03 - fix(eval): refuse unsupported design tasks before diagnosis scoring
 
 - A controlled design task must not acquire a diagnosis score or start a Runner. Preserve historical diagnosis prompts/scores and design case loading; no model/holdout execution or threshold change.
