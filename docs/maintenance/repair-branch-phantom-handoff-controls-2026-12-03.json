@@ -1,0 +1,90 @@
+[
+  {
+    "revision": "reference",
+    "fixture": "phantom-state-name",
+    "code_anchors": [
+      {
+        "file_path": "Panel.ets",
+        "symbol": "private",
+        "symbol_type": "state",
+        "graph_relation": null,
+        "start_line": 2,
+        "end_line": 2
+      },
+      {
+        "file_path": "Panel.ets",
+        "symbol": "Panel",
+        "symbol_type": "class",
+        "graph_relation": null,
+        "start_line": 1,
+        "end_line": 6
+      }
+    ]
+  },
+  {
+    "revision": "reference",
+    "fixture": "comment-import-caller",
+    "code_anchors": [
+      {
+        "file_path": "GuidePanel.ets",
+        "symbol": "onClick",
+        "symbol_type": "function",
+        "graph_relation": "caller_owner",
+        "start_line": 8,
+        "end_line": 10
+      },
+      {
+        "file_path": "SourceService.ets",
+        "symbol": "fetchData",
+        "symbol_type": "function",
+        "graph_relation": null,
+        "start_line": 1,
+        "end_line": 1
+      }
+    ]
+  },
+  {
+    "revision": "candidate",
+    "fixture": "phantom-state-name",
+    "code_anchors": [
+      {
+        "file_path": "Panel.ets",
+        "symbol": "Panel",
+        "symbol_type": "class",
+        "graph_relation": null,
+        "start_line": 1,
+        "end_line": 6
+      },
+      {
+        "file_path": "Panel.ets",
+        "symbol": "read",
+        "symbol_type": "function",
+        "graph_relation": null,
+        "start_line": 3,
+        "end_line": 5
+      }
+    ]
+  },
+  {
+    "revision": "candidate",
+    "fixture": "comment-import-caller",
+    "code_anchors": [
+      {
+        "file_path": "SourceService.ets",
+        "symbol": "fetchData",
+        "symbol_type": "function",
+        "graph_relation": null,
+        "start_line": 1,
+        "end_line": 1
+      },
+      {
+        "file_path": "GuidePanel.ets",
+        "symbol": "GuidePanel",
+        "symbol_type": "component",
+        "graph_relation": null,
+        "start_line": 5,
+        "end_line": 12
+      }
+    ]
+  }
+]

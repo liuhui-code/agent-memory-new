@@ -1,3 +1,11 @@
+## 2026-12-03 - Record complete repair-branch review and final validation
+
+- Inventory all 675 branch-only commits; integrate five bounded groups (27 repair sources plus one dependency-only helper). Keep snapshots, bulk historical evidence, coupled unproven features and three gate-regressing source/dependency changes on the repair branch.
+- Final full regression: 189 modules, 1164 tests; 1158 pass, 3 conditional skips, 2 expected failures, one unchanged-main Skill documentation contract failure. No new functional failures; no existing test assertion was changed.
+- Unchanged classified Development pack: 156/231 baseline to 168/231 final; 12 new passes, zero newly failing variants, 63 existing failures remain. Initial net-improving but regressing candidates were rejected. No holdout rerun, Oracle/threshold edits, external generalization or promotion claim.
+- Sequential quiet ci scale checks pass for both baseline and candidate at 100,000 entities and 300,000 edges. Runtime implementation files match the verified candidate byte-for-byte. The 500-line and whitespace gates pass.
+- Audit, per-commit dispositions, reproducible public handoff controls and validation: [repair branch review](docs/maintenance/repair-branch-review-2026-12-03.md).
+
 ## 2026-12-03 - fix(query): respect affirmative roles and exact caller-of targets
 
 - Do not let negated caller/page roles grant retrieval authority. Bind an explicit caller-of member to its actual unique symbol, and derive named focus from positive query text. Reuse only the bounded qualified-clause helper from c8a1901; do not add instead-of or broader member-exclusion rewrites.

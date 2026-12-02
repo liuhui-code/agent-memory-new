@@ -1,0 +1,25 @@
+{
+  "classification": "independent controlled synthetic Development; lexical identity, not runtime execution or causal diagnosis",
+  "baseline_main": "8590f148437a63a61089928c8ce78561c5ab21cd",
+  "reproduction": [
+    "Create a disposable project from each sources map.",
+    "Run the selected Runtime learn-path --path . with an isolated memory home.",
+    "Run context --query <query> --json through the same Runtime and inspect query_handoff.code_anchors.",
+    "Compare the baseline and delivered runtimes using separate project/archive directories; do not reuse or modify real user archives."
+  ],
+  "controls": {
+    "phantom-state-name": {
+      "sources": {
+        "Panel.ets": "export class Panel {\n  @State private expanded: boolean = false\n  read(): boolean {\n    return this.expanded\n  }\n}\n"
+      },
+      "query": "Locate Panel.private source."
+    },
+    "comment-import-caller": {
+      "sources": {
+        "SourceService.ets": "export function fetchData(): void {}\n",
+        "GuidePanel.ets": "/*\nimport { fetchData } from './SourceService'\n*/\n@Component\nstruct GuidePanel {\n  build() {\n    Button('Read')\n    .onClick(() => {\n      fetchData()\n    })\n  }\n}\n"
+      },
+      "query": "Find the actual caller of SourceService.ets."
+    }
+  }
+}
