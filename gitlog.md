@@ -1,3 +1,9 @@
+## 2026-12-03 - fix(eval): refuse unsupported design tasks before diagnosis scoring
+
+- A controlled design task must not acquire a diagnosis score or start a Runner. Preserve historical diagnosis prompts/scores and design case loading; no model/holdout execution or threshold change.
+- Reviewed repair sources: 76aa933.
+- Controlled evidence and complete verification are recorded in docs/maintenance/repair-branch-review-2026-12-03.md; no consumed holdout was rerun.
+
 ## 2026-12-03 - fix(context): retain distinct validated same-name symbol records
 
 - Keep the known same-name raw handoff record IDs and source ranges distinct while preserving legacy suppression for unknown/file/log identities. Compact typed-provenance changes are withheld after two independent Development regressions.
