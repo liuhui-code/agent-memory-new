@@ -1,3 +1,9 @@
+## 2026-12-03 - fix(context): retain distinct validated same-name symbol records
+
+- Keep the known same-name raw handoff record IDs and source ranges distinct while preserving legacy suppression for unknown/file/log identities. Compact typed-provenance changes are withheld after two independent Development regressions.
+- Reviewed repair sources: ac000e9.
+- Controlled evidence and complete verification are recorded in docs/maintenance/repair-branch-review-2026-12-03.md; no consumed holdout was rerun.
+
 ## 2026-12-03 - fix(index): reject lexical false evidence and preserve exact source identities
 
 - Use independent Development controls for non-code callbacks/imports/state, real field names, comparison operators, physical line coordinates, direct-owner types, named import aliases and local await gaps. Existing file-context construction is split only to preserve the 500-line limit; main text/digest APIs remain unchanged.
