@@ -86,5 +86,34 @@ def retain_named_owner_methods(
         return original
     result = [item for item in eligible if key(item) in named]
     result.extend(item for item in original if key(item) not in named)
-    return result[:limit]
+    return preserve_callable_bounds(result[:limit], owner_keys, named, ranges)
 
+
+def preserve_callable_bounds(
+    members: list[dict[str, Any]],
+    owner_keys: set[tuple[str, str]],
+    named: dict[tuple[str, str], dict[str, Any]],
+    ranges: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    certified = {}
+    for identity in owner_keys:
+        candidate = named[identity]
+        if not valid_range(candidate):
+            return members
+        matches = [row for row in ranges if key(row) == identity]
+        if not matches:
+            return members
+        for row in matches:
+            bounds = {"start_line": row.get("callable_start_line"), "end_line": row.get("callable_end_line")}
+            if not valid_range(bounds) or not valid_range(row):
+                return members
+            if (bounds["start_line"], bounds["end_line"]) != (candidate["start_line"], candidate["end_line"]):
+                return members
+            if not bounds["start_line"] <= row["start_line"] <= row["end_line"] <= bounds["end_line"]:
+                return members
+        certified[identity] = {"callable_start_line": candidate["start_line"], "callable_end_line": candidate["end_line"]}
+    return [
+        {**member, "source_range": {**member["source_range"], **certified[key(member)]}}
+        if key(member) in certified else member
+        for member in members
+    ]

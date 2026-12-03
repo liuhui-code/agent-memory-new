@@ -11169,3 +11169,10 @@ Delivery scope:
 - fix(context): consume the retained primary-owner method subset.
 - Ported from retained snapshot `d0585bb`, preserving current main contracts.
 - Independent controls and aggregate validation are recorded in `docs/maintenance/repair-core18-review-2026-12-03.md`.
+
+
+## 2026-12-03 — Supplemental repair review, original item 15
+
+- fix(context): preserve verified callable bounds on retained methods.
+- Ported from retained snapshot `d0585bb`, preserving current main contracts.
+- Independent controls and aggregate validation are recorded in `docs/maintenance/repair-core18-review-2026-12-03.md`.

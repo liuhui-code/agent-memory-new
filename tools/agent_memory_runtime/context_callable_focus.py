@@ -197,7 +197,7 @@ def valid_retained_range(value: Any) -> bool:
 
 def retained_owner_anchors(portfolio: dict[str, Any], existing: list[dict[str, Any]]) -> list[dict[str, Any]]:
     result = []
-    members = portfolio["members"]
+    members = complete_retained_members(portfolio["members"])
     for member in members:
         source_range = member["source_range"]
         matched = next((anchor for anchor in existing if (
@@ -211,3 +211,15 @@ def retained_owner_anchors(portfolio: dict[str, Any], existing: list[dict[str, A
         result.append(callable_anchor(member, matched))
     return result
 
+
+def complete_retained_members(members: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    expanded = []
+    for member in members:
+        window = member["source_range"]
+        bounds = {"start_line": window.get("callable_start_line"), "end_line": window.get("callable_end_line")}
+        if not valid_retained_range(bounds) or not valid_retained_range(window):
+            return members
+        if not bounds["start_line"] <= window["start_line"] <= window["end_line"] <= bounds["end_line"]:
+            return members
+        expanded.append({**member, "source_range": {**window, **bounds}})
+    return expanded
