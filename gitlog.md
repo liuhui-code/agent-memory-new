@@ -11113,3 +11113,10 @@ Delivery scope:
 - fix(index): bind semantic freshness to original source bytes.
 - Ported from retained snapshot `d0585bb`, preserving current main contracts.
 - Independent controls and aggregate validation are recorded in `docs/maintenance/repair-core18-review-2026-12-03.md`.
+
+
+## 2026-12-03 — Supplemental repair review, original item 5
+
+- fix(context): report actual budget and excerpt truncation.
+- Ported from retained snapshot `d0585bb`, preserving current main contracts.
+- Independent controls and aggregate validation are recorded in `docs/maintenance/repair-core18-review-2026-12-03.md`.
