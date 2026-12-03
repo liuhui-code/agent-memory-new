@@ -1,5 +1,7 @@
 # repair 分支审查与选择性合入
 
+> Follow-up: [18-item core audit](repair-core18-review-2026-12-03.md). This report retains its historical judgments at `6513ad6`; 15 foundation items have since been separately ported.
+
 审查日期：2026-12-03。主线基准 `8590f148437a63a61089928c8ce78561c5ab21cd`；
 修复分支 `repair/verified-reconstruction-97c0945-20261112` 的冻结末端为
 `4ef0d9b87ff8818c326a10c93ae919cd54007a51`。

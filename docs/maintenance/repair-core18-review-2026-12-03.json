@@ -1,0 +1,151 @@
+{
+  "schema_version": "repair-core18-review/v1",
+  "baseline_main": "6513ad66197ead49eb8c618913fd105d7fafcef4",
+  "source_snapshot": "d0585bb1f150d8bf043ca0bd22ea6c3413dab062",
+  "catalog_basis": "The reconstructed snapshot adds exactly 18 gitlog headings. This is a repository-derived catalog; the original Dot chat report is unavailable.",
+  "ported_item_count": 15,
+  "withheld_item_count": 3,
+  "groups": [
+    {
+      "original_item": 1,
+      "name": "Query Skill 渐进披露并保留规则",
+      "snapshot_gitlog_heading": "## 2026-11-04 - Restore Query Skill progressive disclosure without dropping policy",
+      "status": "ported",
+      "commit": "0bada38780273c64adbf7c5b845c58d3434b4377",
+      "evidence": "120-line entry; all 15 current design references retained; disclosure/install tests; existing repository-design failure resolved."
+    },
+    {
+      "original_item": 2,
+      "name": "原始源码字节摘要与新鲜度一致",
+      "snapshot_gitlog_heading": "## 2026-11-04 - Keep semantic index freshness bound to original source bytes",
+      "status": "ported",
+      "commit": "2d5f31d963febc43279e881facb7a372949faef1",
+      "evidence": "Current main fails five source-byte public freshness controls, including fresh CRLF query_handoff; final raw-byte controls pass. Text parse_source remains compatible."
+    },
+    {
+      "original_item": 3,
+      "name": "Review 测试采用系统临时目录",
+      "snapshot_gitlog_heading": "## 2026-11-04 - Make Review Tests Use the System Temporary Directory",
+      "status": "ported",
+      "commit": "9e10e4a53fbf3323cdfefb1bdf99330c2e0d9379",
+      "evidence": "One portability-only fixture edit; Review suite passes."
+    },
+    {
+      "original_item": 4,
+      "name": "学习排除项报告、模块后缀与防误清空",
+      "snapshot_gitlog_heading": "## 2026-11-04 - Report Learning Exclusions and Support JavaScript Module Suffixes",
+      "status": "ported",
+      "commit": "b25bbb5eee4e900f3129d11ce5201187d00372c8",
+      "evidence": "Public .mjs/.cjs learning and source-backed handoff; unsupported/unreadable replacement refusal; skip reasons. Rust remains supported."
+    },
+    {
+      "original_item": 5,
+      "name": "真实预算和源码截断标记",
+      "snapshot_gitlog_heading": "## 2026-11-04 - Report Actual Context Truncation",
+      "status": "ported",
+      "commit": "8d3e4fe14bcf4a29bad5e955cef541c03ed99114",
+      "evidence": "Seven baseline truncation failures, including actual compact CLI output; final truncation controls pass."
+    },
+    {
+      "original_item": 6,
+      "name": "复杂签名的完整函数体范围",
+      "snapshot_gitlog_heading": "## 2026-11-04 - Preserve ECMA callable bodies beyond parameter and type braces",
+      "status": "withheld_regression",
+      "reason": "Full unchanged Development evaluation adds four failing checks for native-result-listener contract. Only body-parser ablation recovers all four. No Oracle, query, weight or threshold tuned."
+    },
+    {
+      "original_item": 7,
+      "name": "函数头扫描优化",
+      "snapshot_gitlog_heading": "## 2026-11-04 - Avoid repeated callable-header masking after body-range repair",
+      "status": "withheld_dependency",
+      "reason": "Optimization accompanies the withheld callable-body parser. Not independently reconstructed as an unrelated change."
+    },
+    {
+      "original_item": 8,
+      "name": "路径后缀候选成本优化",
+      "snapshot_gitlog_heading": "## 2026-11-04 — Development-only suffix candidate cost optimization",
+      "status": "ported",
+      "commit": "28d29fdb115dbf10f35dda291e8ab7a902e0e48f",
+      "evidence": "Baseline deterministic work-count failure; exhaustive/random suffix equivalence and public scoped relearn controls pass. No end-to-end speedup claim."
+    },
+    {
+      "original_item": 9,
+      "name": "完整增量依赖发现与事务回滚",
+      "snapshot_gitlog_heading": "## 2026-11-08 — independent complete-discovery reconstruction",
+      "status": "ported",
+      "commit": "933427bfacae70a51bcbdb3b357e376abe3939ae",
+      "evidence": "Independent public 2001-caller fixture: baseline refresh loses Caller2001.ts; final retains all 2001 calls. EOF/budget/schema rollback controls pass."
+    },
+    {
+      "original_item": 10,
+      "name": "必须源码读取与摘要/身份校验",
+      "snapshot_gitlog_heading": "## 2026-11-08: fail closed on required graph source read errors",
+      "status": "ported",
+      "commit": "158114a8b44b077cef0445e7bc0a7487d0911fc5",
+      "evidence": "Independent public missing-dependent refresh: baseline returns success and changes indexed tables; final refuses and leaves all five indexed tables unchanged. Actual-read races, aliases and explicit retirement controls pass."
+    },
+    {
+      "original_item": 11,
+      "name": "真实且版本化的规模维护夹具",
+      "snapshot_gitlog_heading": "## 2026-11-08: explicitly version the scale maintenance fixture repair",
+      "status": "ported",
+      "commit": "7aa14485242f07956257e1ccf520d0a15c836961",
+      "evidence": "Controlled old fixture missing/digestless sources and colliding target; v2 initializes real source in separate namespace and discloses counts. CI SLO passes; timings not directly comparable to v1."
+    },
+    {
+      "original_item": 12,
+      "name": "操作证据过滤注释和字面量",
+      "snapshot_gitlog_heading": "## 2026-11-08: isolated A, operation-source validity only",
+      "status": "ported",
+      "commit": "4fcf4b219896d4f4e59f348d81687145e83677d6",
+      "evidence": "Independent public code-symbol list: phantom/comment/literal calls disappear; real operation and physical line remain. Unsupported syntax keeps legacy fallback with gaps."
+    },
+    {
+      "original_item": 13,
+      "name": "保留显式命名的同 owner 方法",
+      "snapshot_gitlog_heading": "## 2026-11-08: isolated same-owner named passage retention",
+      "status": "ported",
+      "commit": "f91bbc9485475e613a2d8a2b27aaabf309bfed04",
+      "evidence": "Independent public three-name query loses second same-owner member before; final retains primary-owner pair. This does not establish third-file coverage."
+    },
+    {
+      "original_item": 14,
+      "name": "消费保留的主 owner 方法子集",
+      "snapshot_gitlog_heading": "## 2026-11-08: consume retained primary-owner method subset",
+      "status": "ported",
+      "commit": "111a5c578d0c199f67bdb8871c83132905ec99e3",
+      "evidence": "Actual compact source projection consumes retained primary-owner subset; all path/log/uncertainty veto controls retained."
+    },
+    {
+      "original_item": 15,
+      "name": "保留方法的完整 callable 边界",
+      "snapshot_gitlog_heading": "## 2026-11-08: retain certified callable bounds separately from semantic windows",
+      "status": "ported",
+      "commit": "f1020fe3c41d36f38160c28c5aed0c4336af90dd",
+      "evidence": "Independent guard-query compact output contains exact complete source slices for both primary-owner methods; semantic windows remain typed separately."
+    },
+    {
+      "original_item": 16,
+      "name": "保留报告路径大小写与精确身份",
+      "snapshot_gitlog_heading": "## 2026-11-08: preserve report-path case in shared evidence loader",
+      "status": "ported",
+      "commit": "a4c685f9dd47d86f6b35910bb9660b7474575254",
+      "evidence": "Exact trimmed stable path dedupe retains case; mixed-case real read passes. Case-distinct filesystem subcase skipped on this host, with controlled exact-path tests passing."
+    },
+    {
+      "original_item": 17,
+      "name": "既有同 owner 组合的完整边界认证",
+      "snapshot_gitlog_heading": "## 2026-11-08: certified bounds for existing same-owner portfolios",
+      "status": "ported",
+      "commit": "c0a632cd212182b15c7dc7f5f9b67f4f92c42614",
+      "evidence": "Existing same-owner guard portfolio no longer loses callable header in actual compact excerpts; certification requires matching identity, owner and source bounds."
+    },
+    {
+      "original_item": 18,
+      "name": "保守的代码排除项投影",
+      "snapshot_gitlog_heading": "## 2026-11-08: conservative compact code exclusion projection",
+      "status": "withheld_unproven_public_defect",
+      "reason": "Thirty structural controls pass, but independent public exclusion control is already correct on main. No demonstrated serving defect to justify this extra projection."
+    }
+  ]
+}

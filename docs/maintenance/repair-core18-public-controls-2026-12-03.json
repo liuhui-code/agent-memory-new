@@ -1,0 +1,526 @@
+{
+  "schema_version": "repair-core18-public-controls/v1",
+  "classification": "independent development fixtures",
+  "fixtures": {
+    "sources": {
+      "pair": {
+        "Owner.ts": "export class Owner {\n  startPreview(active: boolean): string {\n    if (!active) { return \"inactive\"; }\n    let message = \"starting\";\n    message += \" session\";\n    message += \" begin\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }\n  stopPreview(active: boolean): string {\n    if (!active) { return \"stopped\"; }\n    let message = \"stopping\";\n    message += \" session\";\n    message += \" end\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }\n}\n",
+        "Other.ts": "export class Other {\n  unrelated(active: boolean): string {\n    if (!active) { return \"preview\"; }\n    return \"preview\";\n  }\n}\n"
+      },
+      "operations": {
+        "Worker.ts": "export class Worker {\n  fetchRecord(): string {\n    /*\n    phantomPort.readRecord();\n    */\n    const text = \"decoyPort.readRecord()\";\n    return realPort.loadRecord();\n  }\n}\n"
+      }
+    },
+    "queries": {
+      "pair": [
+        "Inspect both startPreview and stopPreview guard.",
+        "Inspect both startPreview and stopPreview and unrelated guard.",
+        "Inspect both startPreview and stopPreview, excluding unrelated."
+      ],
+      "operations": [
+        "Locate Worker.fetchRecord operation source."
+      ]
+    }
+  },
+  "fan_in": {
+    "baseline": {
+      "source_file_count": 2002,
+      "before_call_count": 2001,
+      "after_call_count": 2000,
+      "lost_calls": [
+        [
+          "Caller2001.ts",
+          "Leaf.ts"
+        ]
+      ]
+    },
+    "candidate": {
+      "source_file_count": 2002,
+      "before_call_count": 2001,
+      "after_call_count": 2001,
+      "lost_calls": []
+    }
+  },
+  "missing_source_indexed_tables": [
+    {
+      "revision": "baseline",
+      "exit_code": 0,
+      "indexed_tables_before": {
+        "code_files": "b384e4bb1e6623044426f13d535c4ce19efa47c6e525c863d40ff4a3962d061d",
+        "code_log_statements": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "code_passages": "843ec073f3d272773664cc37b098f30a52e9e14c635c6ed927953f8a4cc3d36a",
+        "code_symbols": "4e63098f1ff03986baf37c9ab92b44063b80e7f86bb3ac8024b2d8a29515a6a2",
+        "memory_edges": "bb429e5c593e053f6d4518c2a2638ed009c02ee5a80499f2805210617dc896f0"
+      },
+      "indexed_tables_after": {
+        "code_files": "8aa0c397ad2fe4bf1dbe74e37f693cbf5c90f0dd2abe44f250a558b7c5fc1c72",
+        "code_log_statements": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "code_passages": "79fd929bbf17978f136f1bda0ae5e239f3bd5dc5f6edf61fd61c5174547c42a4",
+        "code_symbols": "080a4dc8a86a25909f4b1e43d71634310b48673996050a72fa473e0c5e0cb173",
+        "memory_edges": "2f9ef1a89fe44a54d0b179c991c3d0aacbd56632959845ac1922a9b3c561594b"
+      },
+      "changed_indexed_tables": [
+        "code_files",
+        "code_passages",
+        "code_symbols",
+        "memory_edges"
+      ],
+      "stderr": ""
+    },
+    {
+      "revision": "candidate",
+      "exit_code": 1,
+      "indexed_tables_before": {
+        "code_files": "5baef44ed57baf0642fc0dad9dd5b240226ceab66f7d3e44a18d07bf2495818f",
+        "code_log_statements": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "code_passages": "cc8766537652de4d7bc5c23bd651fb4deff3c4d76924af4bf7bb0bd36e5ccbcb",
+        "code_symbols": "e52440cf18563857e9d2e8c577a405605e2ca0fc7955205440ec91314da35a94",
+        "memory_edges": "d4ed08218e70a640fe49a51f03ccde70a2b4d2101c334d9de07744ec55c813f0"
+      },
+      "indexed_tables_after": {
+        "code_files": "5baef44ed57baf0642fc0dad9dd5b240226ceab66f7d3e44a18d07bf2495818f",
+        "code_log_statements": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "code_passages": "cc8766537652de4d7bc5c23bd651fb4deff3c4d76924af4bf7bb0bd36e5ccbcb",
+        "code_symbols": "e52440cf18563857e9d2e8c577a405605e2ca0fc7955205440ec91314da35a94",
+        "memory_edges": "d4ed08218e70a640fe49a51f03ccde70a2b4d2101c334d9de07744ec55c813f0"
+      },
+      "changed_indexed_tables": [],
+      "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/6x/y713d9_n1gl90wk20zms7q5m0000gn/T/agent-memory-merge-audit-ta286hmq/core18/agent-memory-new/tools/agent_memory_runtime/required_source_reads.py\", line 66, in read_source_bytes\n    raw = path.read_bytes()\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py\", line 1249, in read_bytes\n    with self.open(mode='rb') as f:\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py\", line 1242, in open\n    return io.open(self, mode, buffering, encoding, errors, newline,\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py\", line 1110, in _opener\n    return self._accessor.open(self, flags, mode)\nFileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/6x/y713d9_n1gl90wk20zms7q5m0000gn/T/agent-memory-merge-audit-ta286hmq/core18/writer-public/candidate/source/Caller0001.ts'\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/var/folders/6x/y713d9_n1gl90wk20zms7q5m0000gn/T/agent-memory-merge-audit-ta286hmq/core18/agent-memory-new/tools/agent_memory.py\", line 11, in <module>\n    raise SystemExit(main())\n  File \"/private/var/folders/6x/y713d9_n1gl90wk20zms7q5m0000gn/T/agent-memory-merge-audit-ta286hmq/core18/agent-memory-new/tools/agent_memory_runtime/runtime_entry.py\", line 197, in main\n    args.func(args)\n  File \"/private/var/folders/6x/y713d9_n1gl90wk20zms7q5m0000gn/T/agent-memory-merge-audit-ta286hmq/core18/agent-memory-new/tools/agent_memory_runtime/code_wiki_commands.py\", line 46, in learn_path\n    stats = write_wiki_index(source_project, files, replace=args.replace, skipped_by_reason=skipped)\n  File \"/private/var/folders/6x/y713d9_n1gl90wk20zms7q5m0000gn/T/agent-memory-merge-audit-ta286hmq/core18/agent-memory-new/tools/agent_memory_runtime/code_wiki_indexing.py\", line 298, in write_wiki_index\n    require_rebuild_sources(\n  File \"/private/var/folders/6x/y713d9_n1gl90wk20zms7q5m0000gn/T/agent-memory-merge-audit-ta286hmq/core18/agent-memory-new/tools/agent_memory_runtime/required_source_reads.py\", line 108, in require_rebuild_sources\n    read_source_bytes(path)\n  File \"/private/var/folders/6x/y713d9_n1gl90wk20zms7q5m0000gn/T/agent-memory-merge-audit-ta286hmq/core18/agent-memory-new/tools/agent_memory_runtime/required_source_reads.py\", line 68, in read_source_bytes\n    source_read_failed(path, error)\n  File \"/private/var/folders/6x/y713d9_n1gl90wk20zms7q5m0000gn/T/agent-memory-merge-audit-ta286hmq/core18/agent-memory-new/tools/agent_memory_runtime/required_source_reads.py\", line 52, in source_read_failed\n    raise RequiredSourceReadError(f\"required rebuild source unreadable: {path}: {error}\") from error\nagent_memory_runtime.required_source_reads.RequiredSourceReadError: required rebuild source unreadable: /private/var/folders/6x/y713d9_n1gl90wk20zms7q5m0000gn/T/agent-memory-merge-audit-ta286hmq/core18/writer-public/candidate/source/Caller0001.ts: [Errno 2] No such file or directory: '/private/var/folders/6x/y713d9_n1gl90wk20zms7q5m0000gn/T/agent-memory-merge-audit-ta286hmq/core18/writer-public/candidate/source/Caller0001.ts'\n"
+    }
+  ],
+  "body_parser_ablation": [
+    {
+      "label": "without-body",
+      "exit_code": 0,
+      "checks": {
+        "compact_schema_returned": true,
+        "context_within_budget": true,
+        "expected_anchors_within_top_k": true,
+        "minimum_anchor_precision_met": false,
+        "minimum_source_span_recall_met": true,
+        "expected_anchors_recalled": true,
+        "forbidden_anchors_absent": false,
+        "expected_source_excerpt_returned": true
+      },
+      "observed_anchor_paths": [
+        "src/adapters/NativeResultBoundary.ets",
+        "src/recovery/NativeResultRecovery.ets"
+      ]
+    },
+    {
+      "label": "without-operations",
+      "exit_code": 0,
+      "checks": {
+        "compact_schema_returned": true,
+        "context_within_budget": true,
+        "expected_anchors_within_top_k": false,
+        "minimum_anchor_precision_met": false,
+        "minimum_source_span_recall_met": false,
+        "expected_anchors_recalled": false,
+        "forbidden_anchors_absent": false,
+        "expected_source_excerpt_returned": false
+      },
+      "observed_anchor_paths": [
+        "src/recovery/NativeResultRecovery.ets"
+      ]
+    },
+    {
+      "label": "without-portfolios",
+      "exit_code": 0,
+      "checks": {
+        "compact_schema_returned": true,
+        "context_within_budget": true,
+        "expected_anchors_within_top_k": false,
+        "minimum_anchor_precision_met": false,
+        "minimum_source_span_recall_met": false,
+        "expected_anchors_recalled": false,
+        "forbidden_anchors_absent": false,
+        "expected_source_excerpt_returned": false
+      },
+      "observed_anchor_paths": [
+        "src/recovery/NativeResultRecovery.ets"
+      ]
+    },
+    {
+      "label": "without-truncation",
+      "exit_code": 0,
+      "checks": {
+        "compact_schema_returned": true,
+        "context_within_budget": true,
+        "expected_anchors_within_top_k": false,
+        "minimum_anchor_precision_met": false,
+        "minimum_source_span_recall_met": false,
+        "expected_anchors_recalled": false,
+        "forbidden_anchors_absent": false,
+        "expected_source_excerpt_returned": false
+      },
+      "observed_anchor_paths": [
+        "src/recovery/NativeResultRecovery.ets"
+      ]
+    }
+  ],
+  "pair_projection": {
+    "baseline": [
+      {
+        "query": "Inspect both startPreview and stopPreview guard.",
+        "code_anchors": [
+          {
+            "file_path": "Owner.ts",
+            "symbol": "startPreview",
+            "symbol_type": "function",
+            "record_ids": [
+              9,
+              10
+            ],
+            "source_ranges": [
+              {
+                "symbol": "startPreview",
+                "start_line": 2,
+                "end_line": 10
+              },
+              {
+                "symbol": "stopPreview",
+                "start_line": 11,
+                "end_line": 19
+              }
+            ],
+            "read_window": {
+              "start_line": 2,
+              "end_line": 19
+            },
+            "role": "primary",
+            "source_excerpts": [
+              {
+                "symbol": null,
+                "start_line": 4,
+                "end_line": 20,
+                "content": "    let message = \"starting\";\n    message += \" session\";\n    message += \" begin\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }\n  stopPreview(active: boolean): string {\n    if (!active) { return \"stopped\"; }\n    let message = \"stopping\";\n    message += \" session\";\n    message += \" end\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }\n}",
+                "source": "current_worktree",
+                "selection_reason": "query_term_window_within_anchor",
+                "focus_line": null,
+                "truncated": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "query": "Inspect both startPreview and stopPreview and unrelated guard.",
+        "code_anchors": [
+          {
+            "file_path": "Owner.ts",
+            "symbol": "startPreview",
+            "symbol_type": "function",
+            "record_ids": [
+              9
+            ],
+            "source_ranges": [
+              {
+                "symbol": "startPreview",
+                "start_line": 2,
+                "end_line": 10
+              }
+            ],
+            "read_window": {
+              "start_line": 2,
+              "end_line": 10
+            },
+            "role": "primary",
+            "source_excerpts": [
+              {
+                "symbol": null,
+                "start_line": 4,
+                "end_line": 20,
+                "content": "    let message = \"starting\";\n    message += \" session\";\n    message += \" begin\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }\n  stopPreview(active: boolean): string {\n    if (!active) { return \"stopped\"; }\n    let message = \"stopping\";\n    message += \" session\";\n    message += \" end\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }\n}",
+                "source": "current_worktree",
+                "selection_reason": "query_term_window_within_anchor",
+                "focus_line": null,
+                "truncated": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "query": "Inspect both startPreview and stopPreview, excluding unrelated.",
+        "code_anchors": [
+          {
+            "file_path": "Owner.ts",
+            "symbol": "startPreview",
+            "symbol_type": "function",
+            "record_ids": [
+              10
+            ],
+            "source_ranges": [
+              {
+                "symbol": "startPreview",
+                "start_line": 2,
+                "end_line": 10,
+                "selection_reason": "bounded_callable_primary"
+              },
+              {
+                "symbol": "stopPreview",
+                "start_line": 11,
+                "end_line": 19,
+                "selection_reason": "bounded_callable_primary"
+              }
+            ],
+            "summary": "function stopPreview in Owner.ts; identifier terms: stop preview",
+            "read_window": {
+              "start_line": 2,
+              "end_line": 19
+            },
+            "role": "primary",
+            "source_excerpts": [
+              {
+                "symbol": "startPreview",
+                "start_line": 2,
+                "end_line": 10,
+                "content": "  startPreview(active: boolean): string {\n    if (!active) { return \"inactive\"; }\n    let message = \"starting\";\n    message += \" session\";\n    message += \" begin\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }",
+                "source": "current_worktree",
+                "selection_reason": "query_term_window_within_anchor",
+                "focus_line": null,
+                "truncated": false
+              },
+              {
+                "symbol": "stopPreview",
+                "start_line": 11,
+                "end_line": 19,
+                "content": "  stopPreview(active: boolean): string {\n    if (!active) { return \"stopped\"; }\n    let message = \"stopping\";\n    message += \" session\";\n    message += \" end\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }",
+                "source": "current_worktree",
+                "selection_reason": "query_term_window_within_anchor",
+                "focus_line": null,
+                "truncated": false
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "candidate": [
+      {
+        "query": "Inspect both startPreview and stopPreview guard.",
+        "code_anchors": [
+          {
+            "file_path": "Owner.ts",
+            "symbol": "startPreview",
+            "symbol_type": "function",
+            "record_ids": [
+              9,
+              10
+            ],
+            "source_ranges": [
+              {
+                "symbol": "startPreview",
+                "start_line": 2,
+                "end_line": 10,
+                "selection_reason": "bounded_callable_primary"
+              },
+              {
+                "symbol": "stopPreview",
+                "start_line": 11,
+                "end_line": 19,
+                "selection_reason": "bounded_callable_primary"
+              }
+            ],
+            "read_window": {
+              "start_line": 2,
+              "end_line": 19
+            },
+            "role": "primary",
+            "source_excerpts": [
+              {
+                "symbol": "startPreview",
+                "start_line": 2,
+                "end_line": 10,
+                "content": "  startPreview(active: boolean): string {\n    if (!active) { return \"inactive\"; }\n    let message = \"starting\";\n    message += \" session\";\n    message += \" begin\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }",
+                "source": "current_worktree",
+                "selection_reason": "query_term_window_within_anchor",
+                "focus_line": null,
+                "truncated": false
+              },
+              {
+                "symbol": "stopPreview",
+                "start_line": 11,
+                "end_line": 19,
+                "content": "  stopPreview(active: boolean): string {\n    if (!active) { return \"stopped\"; }\n    let message = \"stopping\";\n    message += \" session\";\n    message += \" end\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }",
+                "source": "current_worktree",
+                "selection_reason": "query_term_window_within_anchor",
+                "focus_line": null,
+                "truncated": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "query": "Inspect both startPreview and stopPreview and unrelated guard.",
+        "code_anchors": [
+          {
+            "file_path": "Owner.ts",
+            "symbol": "startPreview",
+            "symbol_type": "function",
+            "record_ids": [
+              9
+            ],
+            "source_ranges": [
+              {
+                "symbol": "startPreview",
+                "start_line": 2,
+                "end_line": 10,
+                "selection_reason": "bounded_callable_primary"
+              },
+              {
+                "symbol": "stopPreview",
+                "start_line": 11,
+                "end_line": 19,
+                "selection_reason": "bounded_callable_primary"
+              }
+            ],
+            "read_window": {
+              "start_line": 2,
+              "end_line": 19
+            },
+            "role": "primary",
+            "source_excerpts": [
+              {
+                "symbol": "startPreview",
+                "start_line": 2,
+                "end_line": 10,
+                "content": "  startPreview(active: boolean): string {\n    if (!active) { return \"inactive\"; }\n    let message = \"starting\";\n    message += \" session\";\n    message += \" begin\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }",
+                "source": "current_worktree",
+                "selection_reason": "query_term_window_within_anchor",
+                "focus_line": null,
+                "truncated": false
+              },
+              {
+                "symbol": "stopPreview",
+                "start_line": 11,
+                "end_line": 19,
+                "content": "  stopPreview(active: boolean): string {\n    if (!active) { return \"stopped\"; }\n    let message = \"stopping\";\n    message += \" session\";\n    message += \" end\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }",
+                "source": "current_worktree",
+                "selection_reason": "query_term_window_within_anchor",
+                "focus_line": null,
+                "truncated": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "query": "Inspect both startPreview and stopPreview, excluding unrelated.",
+        "code_anchors": [
+          {
+            "file_path": "Owner.ts",
+            "symbol": "startPreview",
+            "symbol_type": "function",
+            "record_ids": [
+              9,
+              10
+            ],
+            "source_ranges": [
+              {
+                "symbol": "startPreview",
+                "start_line": 2,
+                "end_line": 10,
+                "selection_reason": "bounded_callable_primary"
+              },
+              {
+                "symbol": "stopPreview",
+                "start_line": 11,
+                "end_line": 19,
+                "selection_reason": "bounded_callable_primary"
+              }
+            ],
+            "read_window": {
+              "start_line": 2,
+              "end_line": 19
+            },
+            "role": "primary",
+            "source_excerpts": [
+              {
+                "symbol": "startPreview",
+                "start_line": 2,
+                "end_line": 10,
+                "content": "  startPreview(active: boolean): string {\n    if (!active) { return \"inactive\"; }\n    let message = \"starting\";\n    message += \" session\";\n    message += \" begin\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }",
+                "source": "current_worktree",
+                "selection_reason": "query_term_window_within_anchor",
+                "focus_line": null,
+                "truncated": false
+              },
+              {
+                "symbol": "stopPreview",
+                "start_line": 11,
+                "end_line": 19,
+                "content": "  stopPreview(active: boolean): string {\n    if (!active) { return \"stopped\"; }\n    let message = \"stopping\";\n    message += \" session\";\n    message += \" end\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }",
+                "source": "current_worktree",
+                "selection_reason": "query_term_window_within_anchor",
+                "focus_line": null,
+                "truncated": false
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "operation_records": {
+    "baseline": [
+      {
+        "confidence": 0.9,
+        "detail": "call:phantomport.readrecord",
+        "evidence_class": "static",
+        "kind": "operation",
+        "line": 4,
+        "source_key": "symbol:0ab8a061e5da83e9fe5209bc",
+        "terms": [
+          "operation",
+          "call"
+        ]
+      },
+      {
+        "confidence": 0.9,
+        "detail": "call:decoyport.readrecord",
+        "evidence_class": "static",
+        "kind": "operation",
+        "line": 6,
+        "source_key": "symbol:0ab8a061e5da83e9fe5209bc",
+        "terms": [
+          "operation",
+          "call"
+        ]
+      },
+      {
+        "confidence": 0.9,
+        "detail": "call:realport.loadrecord",
+        "evidence_class": "static",
+        "kind": "operation",
+        "line": 7,
+        "source_key": "symbol:0ab8a061e5da83e9fe5209bc",
+        "terms": [
+          "operation",
+          "call"
+        ]
+      }
+    ],
+    "candidate": [
+      {
+        "confidence": 0.9,
+        "detail": "call:realport.loadrecord",
+        "evidence_class": "static",
+        "kind": "operation",
+        "line": 7,
+        "source_key": "symbol:0ab8a061e5da83e9fe5209bc",
+        "terms": [
+          "operation",
+          "call"
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "Pair projection covers the primary owner, not completeness of all three requested targets.",
+    "Outer CLI bookkeeping changes the full SQLite file even on refusal; indexed-table snapshots and index generation are the transaction guarantee.",
+    "Early candidate public controls included the later-withheld parser. Final deployed code is independently covered by test_core18_public_handoff in the final full suite."
+  ]
+}

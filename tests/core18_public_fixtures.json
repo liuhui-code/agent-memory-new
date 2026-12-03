@@ -1,0 +1,21 @@
+{
+  "sources": {
+    "pair": {
+      "Owner.ts": "export class Owner {\n  startPreview(active: boolean): string {\n    if (!active) { return \"inactive\"; }\n    let message = \"starting\";\n    message += \" session\";\n    message += \" begin\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }\n  stopPreview(active: boolean): string {\n    if (!active) { return \"stopped\"; }\n    let message = \"stopping\";\n    message += \" session\";\n    message += \" end\";\n    message += \" ready\";\n    message += \" now\";\n    return message;\n  }\n}\n",
+      "Other.ts": "export class Other {\n  unrelated(active: boolean): string {\n    if (!active) { return \"preview\"; }\n    return \"preview\";\n  }\n}\n"
+    },
+    "operations": {
+      "Worker.ts": "export class Worker {\n  fetchRecord(): string {\n    /*\n    phantomPort.readRecord();\n    */\n    const text = \"decoyPort.readRecord()\";\n    return realPort.loadRecord();\n  }\n}\n"
+    }
+  },
+  "queries": {
+    "pair": [
+      "Inspect both startPreview and stopPreview guard.",
+      "Inspect both startPreview and stopPreview and unrelated guard.",
+      "Inspect both startPreview and stopPreview, excluding unrelated."
+    ],
+    "operations": [
+      "Locate Worker.fetchRecord operation source."
+    ]
+  }
+}

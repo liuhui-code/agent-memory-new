@@ -11183,3 +11183,14 @@ Delivery scope:
 - fix(context): certify bounds for existing same-owner portfolios.
 - Ported from retained snapshot `d0585bb`, preserving current main contracts.
 - Independent controls and aggregate validation are recorded in `docs/maintenance/repair-core18-review-2026-12-03.md`.
+
+
+## 2026-12-03 - Complete supplemental review of the reconstructed 18-item catalog
+
+- Recover the 18 headings from d0585bb instead of treating the prior five batches as full coverage.
+- Port 15 reviewed items in separate commits; withhold callable-body parsing and its dependent scan optimization after four new failing Development checks, and withhold unproven post-cap exclusion projection.
+- Final full regression: 204 modules / 1277 tests, 1271 pass, 4 skip, 2 pre-existing expected failures, zero unexpected failures. Classified Development remains 168/231 with zero new failing variants or checks; 63 existing failures remain and promotion eligibility is false.
+- Independent public CLI proves 2001-caller retention, missing-source refusal with unchanged indexed tables, source-byte freshness, same-owner full-source projection and lexical operation validity. Outer CLI bookkeeping is outside index rollback guarantees.
+- CI scale gate passes at 100k searchable entities and 300k edges using an explicitly versioned real-source maintenance fixture; no v1/v2 timing benefit is claimed.
+- Preserve Rust support, current design references, the evaluation pack/Oracle and the user's untracked memory.md. No historical consumed sealed holdout or real model execution.
+- Evidence and original-item commit mapping: docs/maintenance/repair-core18-review-2026-12-03.md and companion JSON files.
