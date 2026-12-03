@@ -11148,3 +11148,10 @@ Delivery scope:
 - fix(eval): initialize real versioned scale maintenance sources.
 - Ported from retained snapshot `d0585bb`, preserving current main contracts.
 - Independent controls and aggregate validation are recorded in `docs/maintenance/repair-core18-review-2026-12-03.md`.
+
+
+## 2026-12-03 — Supplemental repair review, original item 12
+
+- fix(semantic): reject literal and comment operation records.
+- Ported from retained snapshot `d0585bb`, preserving current main contracts.
+- Independent controls and aggregate validation are recorded in `docs/maintenance/repair-core18-review-2026-12-03.md`.

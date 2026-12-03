@@ -19,7 +19,7 @@ from .required_source_reads import read_source_bytes
 from .models import Project
 from .semantic_ecma_callbacks import callback_callable_specs
 from .semantic_ecma_objects import object_container_specs
-from .semantic_ecma_mechanisms import extract_callable_mechanisms
+from .semantic_ecma_mechanisms import extract_file_mechanisms
 from .semantic_callable_profile import callable_roles, owner_kind
 from .semantic_dispatch_candidates import expand_dispatch_candidates
 from .semantic_models import (
@@ -144,13 +144,8 @@ def parse_source(
         relations.extend(callable_relations(
             lines, block, context, by_qualified, by_name, gaps, callables,
         ))
-    mechanisms = [
-        mechanism
-        for block in callables
-        for mechanism in extract_callable_mechanisms(
-            lines, block.entity.key, block.start, block.end
-        )
-    ]
+    mechanisms, operation_gaps = extract_file_mechanisms(lines, callables)
+    gaps.extend(operation_gaps)
     return ParsedFile(
         path=rel_path,
         text=text,
