@@ -14,7 +14,6 @@ from typing import Any
 
 from .code_wiki_edges import (
     delete_edges_for_scope,
-    dependent_file_paths_for_scope,
     rebuild_code_memory_edges,
     source_revision,
     scope_node_ids,
@@ -23,7 +22,9 @@ from .code_wiki_edges import (
 from .code_wiki_extractors import extract_log_statements, extract_symbols, language_for, summarize_file, summarize_symbol
 from .graph_refresh_metrics import edge_rebuild_metrics, scoped_edge_summary
 from .index_freshness import activate_index_generation, next_index_generation
-from .incremental_dispatch_scope import dispatch_rebuild_paths
+from .complete_dependency_scope import (
+    DiscoveryBudget, complete_reverse_paths, complete_dispatch_paths,
+)
 from .code_passages import rebuild_code_passages
 from .models import Project
 from .learning_coverage import record_skip, require_indexable_replacement, source_skip_reason
@@ -275,16 +276,20 @@ def write_wiki_index(
     retired_file_paths = sorted(set(retired_relative_files or []))
     invalidated_file_paths = sorted(set(affected_file_paths) | set(retired_file_paths))
     with connect(project) as conn:
+        conn.execute("BEGIN IMMEDIATE")
         generation = next_index_generation(conn, project.project_id)
         revision = source_revision(project)
         previous_scope_ids = scope_node_ids(conn, project.project_id, invalidated_file_paths)
         edges_before = scoped_edge_summary(conn, project.project_id, previous_scope_ids)
+        discovery_budget = DiscoveryBudget()
         reverse_dependents = (
-            [] if replace else dependent_file_paths_for_scope(conn, project.project_id, previous_scope_ids)
+            [] if replace else complete_reverse_paths(
+                conn, project.project_id, previous_scope_ids, discovery_budget
+            )
         )
         dispatch_dependents = (
-            [] if replace else dispatch_rebuild_paths(
-                conn, project, invalidated_file_paths, previous_scope_ids["code_symbol"],
+            [] if replace else complete_dispatch_paths(
+                conn, project, affected_file_paths, previous_scope_ids["code_symbol"], discovery_budget,
             )
         )
         reverse_dependents = sorted(set(reverse_dependents) | set(dispatch_dependents))
