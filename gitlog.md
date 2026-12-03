@@ -11120,3 +11120,10 @@ Delivery scope:
 - fix(context): report actual budget and excerpt truncation.
 - Ported from retained snapshot `d0585bb`, preserving current main contracts.
 - Independent controls and aggregate validation are recorded in `docs/maintenance/repair-core18-review-2026-12-03.md`.
+
+
+## 2026-12-03 — Supplemental repair review, original item 8
+
+- perf(index): bound path suffix lookups by path depth.
+- Ported from retained snapshot `d0585bb`, preserving current main contracts.
+- Independent controls and aggregate validation are recorded in `docs/maintenance/repair-core18-review-2026-12-03.md`.
