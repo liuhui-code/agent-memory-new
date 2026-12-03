@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+
 import hashlib
 import json
 import sqlite3
@@ -19,12 +20,13 @@ from .code_wiki_edges import (
     scope_node_ids,
     sql_chunks,
 )
-from .code_wiki_extractors import extract_log_statements, extract_symbols, language_for, should_skip_dir, summarize_file, summarize_symbol
+from .code_wiki_extractors import extract_log_statements, extract_symbols, language_for, summarize_file, summarize_symbol
 from .graph_refresh_metrics import edge_rebuild_metrics, scoped_edge_summary
 from .index_freshness import activate_index_generation, next_index_generation
 from .incremental_dispatch_scope import dispatch_rebuild_paths
 from .code_passages import rebuild_code_passages
 from .models import Project
+from .learning_coverage import record_skip, require_indexable_replacement, source_skip_reason
 from .normative_index import NormativeSourceReadError, sync_normative_index
 from .semantic_refresh import load_business_semantics, restore_business_semantics
 from .scope_changes import git_head
@@ -225,6 +227,7 @@ def write_wiki_index(
     files: list[Path],
     replace: bool = False,
     retired_relative_files: list[str] | None = None,
+    skipped_by_reason: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     operation_started = time.perf_counter()
     phase_started = operation_started
@@ -239,17 +242,15 @@ def write_wiki_index(
     ts = now_iso()
     unique_files = sorted({path.resolve() for path in files})
     relative_files: list[tuple[Path, Path, str, str]] = []
+    skipped = dict(skipped_by_reason or {})
     for path in unique_files:
-        try:
-            rel = path.relative_to(project.root)
-        except ValueError:
+        reason = source_skip_reason(project, path)
+        if reason:
+            record_skip(skipped, reason)
             continue
-        if should_skip_dir(rel):
-            continue
-        language = language_for(path)
-        if not language:
-            continue
-        relative_files.append((path, rel, str(rel), language))
+        rel = path.relative_to(project.root)
+        relative_files.append((path, rel, str(rel), language_for(path)))
+    require_indexable_replacement(len(relative_files), replace, skipped)
 
     language_counts: Counter[str] = Counter()
     symbol_type_counts: Counter[str] = Counter()
@@ -411,6 +412,7 @@ def write_wiki_index(
     phase_ms["total"] = round((time.perf_counter() - operation_started) * 1000.0, 3)
     return {
         "files_indexed": len(relative_files),
+        "skipped_by_reason": dict(sorted(skipped.items())),
         "languages": dict(sorted(language_counts.items())),
         "symbols_total": sum(symbol_type_counts.values()),
         "symbols_by_type": dict(sorted(symbol_type_counts.items())),
@@ -444,6 +446,9 @@ def parse_stats_summary(stats: dict[str, Any]) -> str:
         f"logs={stats.get('code_logs_total', 0)}, "
         f"edges={stats.get('memory_edges_total', 0)}"
     )
+    skipped = stats.get("skipped_by_reason") or {}
+    if skipped:
+        summary += ", skipped: " + ", ".join(f"{key}={value}" for key, value in sorted(skipped.items()))
     normative = stats.get("normative_index") or {}
     indexed = int(normative.get("documents_indexed") or 0)
     retired = int(normative.get("documents_retired") or 0)
