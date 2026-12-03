@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 from .query_same_owner_retention import retain_named_owner_methods
+from .query_certified_portfolio_bounds import MARKER, certify_selected_bounds
 from .query_language import excluded_code_candidate
 from .query_target_scope import classify_target_scope, permits_cross_file_portfolio
 from .text import identifier_tokens, query_tokens
@@ -88,6 +89,14 @@ class StaticCallablePassagePortfolioProvider:
             members = supported[:MAX_MEMBERS]
         if len(members) < 2:
             return inactive("fewer_than_two_supported_callable_identities")
+        certified = None
+        if not cross_file and not retained:
+            certified = certify_selected_bounds(
+                members, primary, candidates,
+                records(localization.get("source_ranges")),
+            )
+            if certified is not None:
+                members = certified
         basis = (
             "explicit_cross_file_targets" if cross_file
             else "explicit_callable_identity" if len(explicit) >= 2
@@ -102,7 +111,8 @@ class StaticCallablePassagePortfolioProvider:
             "selection_basis": [
                 "existing_localization", "same_owner_scope",
                 basis, "bounded_passage_diversity",
-            ] + (["same_owner_named_retention"] if retained else []),
+            ] + (["same_owner_named_retention"] if retained else [])
+              + ([MARKER] if certified is not None else []),
             "candidate_recall_changed": False,
             "boundary": "source_passage_composition_not_diagnosis",
         }

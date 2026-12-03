@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .query_certified_portfolio_bounds import certified_projection
 
 
 def focus_callable_anchors(
@@ -52,6 +53,8 @@ def focus_callable_anchors(
         if retained is not None:
             return retained_owner_anchors(retained, focused)
     if composed and not cross_file:
+        if certified_projection(portfolio, primary):
+            return retained_owner_anchors(portfolio, focused)
         return portfolio_anchors(portfolio, focused)
     if not primary.get("target_owner_kind_match") and not preferred_artifact:
         return focused or anchors
