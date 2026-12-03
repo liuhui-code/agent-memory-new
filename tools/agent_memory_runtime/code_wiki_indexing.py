@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .required_source_reads import required_source_reads, require_rebuild_sources
 
 import hashlib
 import json
@@ -275,7 +276,7 @@ def write_wiki_index(
     affected_file_paths = [rel_text for _, _, rel_text, _ in relative_files]
     retired_file_paths = sorted(set(retired_relative_files or []))
     invalidated_file_paths = sorted(set(affected_file_paths) | set(retired_file_paths))
-    with connect(project) as conn:
+    with connect(project) as conn, required_source_reads() as required_sources:
         conn.execute("BEGIN IMMEDIATE")
         generation = next_index_generation(conn, project.project_id)
         revision = source_revision(project)
@@ -294,6 +295,10 @@ def write_wiki_index(
         )
         reverse_dependents = sorted(set(reverse_dependents) | set(dispatch_dependents))
         rebuild_paths = sorted(set(invalidated_file_paths) | set(reverse_dependents))
+        require_rebuild_sources(
+            required_sources, conn, project.project_id, project.root,
+            sorted(set(rebuild_paths) - set(retired_file_paths)), digests_by_file,
+        )
         business_snapshot = (
             load_business_semantics(conn, project.project_id, affected_file_paths)
             if not replace

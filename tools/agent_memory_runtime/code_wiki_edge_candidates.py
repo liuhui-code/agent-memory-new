@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .required_source_reads import read_source_text
 
 import re
 import sqlite3
@@ -52,7 +53,7 @@ def load_rebuild_files(
             continue
         source = project.root / path
         try:
-            content = source.read_text(encoding="utf-8", errors="ignore")
+            content = read_source_text(source)
         except OSError:
             continue
         for target in resolve_js_imports(project, source, content, [".ets", ".ts", ".js"]):
