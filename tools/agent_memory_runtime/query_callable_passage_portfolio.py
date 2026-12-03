@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from .query_same_owner_retention import retain_named_owner_methods
 from .query_language import excluded_code_candidate
 from .query_target_scope import classify_target_scope, permits_cross_file_portfolio
 from .text import identifier_tokens, query_tokens
@@ -70,8 +71,16 @@ class StaticCallablePassagePortfolioProvider:
             if STRUCTURAL_PASSAGE_REASONS.issubset(set(item["support_reasons"]))
         ]
         cross_file = cross_file and len({item["file_path"] for item in eligible}) >= 2
+        retained = False
         if cross_file:
-            members = diverse_files(eligible)[:MAX_MEMBERS]
+            original = diverse_files(eligible)[:MAX_MEMBERS]
+            members = retain_named_owner_methods(
+                query, primary, candidates,
+                records(localization.get("source_ranges")), eligible, original, MAX_MEMBERS,
+            )
+            retained = members != original
+            if retained:
+                cross_file = len({item["file_path"] for item in members}) >= 2
         else:
             owner_explicit = [item for item in explicit if item in owner_eligible]
             owner_structural = [item for item in structural if item in owner_eligible]
@@ -93,7 +102,7 @@ class StaticCallablePassagePortfolioProvider:
             "selection_basis": [
                 "existing_localization", "same_owner_scope",
                 basis, "bounded_passage_diversity",
-            ],
+            ] + (["same_owner_named_retention"] if retained else []),
             "candidate_recall_changed": False,
             "boundary": "source_passage_composition_not_diagnosis",
         }
