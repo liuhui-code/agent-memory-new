@@ -184,7 +184,11 @@ export class ProfileService {
         self.assertLessEqual(len(lines), 120)
         self.assertEqual(
             {"evidence-policy.md", "code-understanding.md", "incident-diagnosis.md",
-             "change-impact.md", "code-design.md"},
+             "change-impact.md", "code-design.md", "design-cases.md",
+             "design-examples.md", "design-reference-guide.md", "design-decision-template.md",
+             "design-case-sqlite-wal.md", "design-case-stripe-idempotency.md",
+             "design-case-cloudflare-waf.md", "design-case-shopify-modularity.md",
+             "design-case-vscode-host.md", "design-case-sre-overload.md"},
             {path.name for path in references.glob("*.md")},
         )
         self.assertNotIn("Delta Graph", skill.read_text(encoding="utf-8"))

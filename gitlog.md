@@ -11078,3 +11078,10 @@ Delivery scope:
 - Use an explicit staging allowlist excluding original memory.md and unrelated
   user material. Verify staged blobs and final remote main before reporting success.
   Do not start real tasks/models, deployment, migrations or additional evaluation.
+
+
+## 2026-12-03 — Supplemental repair review, original item 1
+
+- docs(query): restore bounded Skill entry and preserve current design references.
+- Ported from retained snapshot `d0585bb`, preserving current main contracts.
+- Independent controls and aggregate validation are recorded in `docs/maintenance/repair-core18-review-2026-12-03.md`.
