@@ -11106,3 +11106,10 @@ Delivery scope:
 - fix(learn): expose skipped sources and guard destructive replacement.
 - Ported from retained snapshot `d0585bb`, preserving current main contracts.
 - Independent controls and aggregate validation are recorded in `docs/maintenance/repair-core18-review-2026-12-03.md`.
+
+
+## 2026-12-03 — Supplemental repair review, original item 2
+
+- fix(index): bind semantic freshness to original source bytes.
+- Ported from retained snapshot `d0585bb`, preserving current main contracts.
+- Independent controls and aggregate validation are recorded in `docs/maintenance/repair-core18-review-2026-12-03.md`.

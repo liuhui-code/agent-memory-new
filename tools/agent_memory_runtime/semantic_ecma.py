@@ -15,6 +15,7 @@ from .ecma_field_scope import direct_field_lines
 from .semantic_ecma_context import ParsedFileContext, build_context
 from .ecma_import_lexical import admitted_import_matches
 from .ecma_callable_headers import method_header, top_level_callable_header
+from .required_source_reads import read_source_bytes
 from .models import Project
 from .semantic_ecma_callbacks import callback_callable_specs
 from .semantic_ecma_objects import object_container_specs
@@ -23,7 +24,7 @@ from .semantic_callable_profile import callable_roles, owner_kind
 from .semantic_dispatch_candidates import expand_dispatch_candidates
 from .semantic_models import (
     MAX_GAPS, SemanticBatch, SemanticEntity, SemanticMechanism,
-    SemanticRelation, source_digest, symbol_key, physical_source_lines,
+    SemanticRelation, source_digest, source_text, symbol_key, physical_source_lines,
 )
 from .source_call_scanner import call_argument_count, code_mask, scan_calls_masked
 CONTAINER_RE = re.compile(
@@ -49,7 +50,6 @@ class Container:
     extends: str | None
     implements: list[str]
     entity: SemanticEntity
-
 
 @dataclass
 class CallableBlock:
@@ -95,16 +95,17 @@ def bounded_gaps(gaps: list[dict[str, str]]) -> list[dict[str, str]]:
     return gaps[:MAX_GAPS]
 
 def parse_file(project: Project, path: Path, language: str, state_annotations: bool) -> ParsedFile:
-    text = path.read_text(encoding="utf-8", errors="ignore")
-    return parse_source(project, path, text, language, state_annotations)
+    return parse_source(project, path, read_source_bytes(path), language, state_annotations)
 
 def parse_source(
     project: Project,
     path: Path,
-    text: str,
+    text: str | bytes,
     language: str,
     state_annotations: bool,
 ) -> ParsedFile:
+    digest = source_digest(text)
+    text = source_text(text) if isinstance(text, bytes) else text
     rel_path = path.relative_to(project.root).as_posix()
     lines = physical_source_lines(text)
     entities: list[SemanticEntity] = []
@@ -153,7 +154,7 @@ def parse_source(
     return ParsedFile(
         path=rel_path,
         text=text,
-        digest=source_digest(text),
+        digest=digest,
         entities=dedupe_entities(entities),
         relations=dedupe_relations(relations),
         mechanisms=mechanisms,
@@ -373,7 +374,6 @@ def callable_relations(
         ))
     return result
 
-
 def build_file_context(
     lines: list[str],
     containers: list[Container],
@@ -381,7 +381,6 @@ def build_file_context(
     imports: list[tuple[str, str, str | None]],
 ) -> ParsedFileContext:
     return build_context(lines, containers, entities, imports, container_fields)
-
 
 def parse_imports(project: Project, path: Path, text: str, language: str) -> list[tuple[str, str, str | None]]:
     result: list[tuple[str, str, str | None]] = []
